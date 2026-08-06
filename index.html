@@ -588,6 +588,9 @@ footer{border-top:1px solid var(--hair);padding-block:clamp(3rem,6vw,5rem) 2rem;
   .hsb+.hsb::before{display:none}
   .feat-grid2{grid-template-columns:1fr}
   .unit-grid{grid-template-columns:1fr}
+  /* the four floor labels are short enough to share one row on a phone */
+  #floorTabs{flex-wrap:nowrap}
+  #floorTabs .plan-tab{flex:1;min-width:0;padding:0 .5rem;font-size:.95rem}
   .war-grid{grid-template-columns:repeat(2,1fr)}
   .svc-grid{grid-template-columns:1fr}
   .form-grid{grid-template-columns:1fr}

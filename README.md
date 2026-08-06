@@ -75,6 +75,21 @@ imagery later; re-running the script regenerates them all.
 - `applyLang` sets `innerHTML` from the `data-ar` / `data-en` attributes, so any markup inside a
   range (the `<bdi>` wrappers) has to be duplicated inside the attribute too.
 
+## Deployment
+
+Published from `main` (root) by the plain GitHub Pages branch build — no workflow.
+
+If Pages ever refuses to publish (`Page build failed.` with no detail, or an Actions
+`deploy-pages` step stuck at `deployment_queued`), tear the site down and re-create it rather
+than debugging the build:
+
+```bash
+curl -X DELETE https://api.github.com/repos/OWNER/REPO/pages -H "Authorization: Bearer $TOKEN"
+```
+
+then re-create it with `{"source":{"branch":"main","path":"/"}}`. Expect a few minutes of `503`
+while the CDN provisions — that is progress, not a failure.
+
 ## To do before launch
 
 - The two forms are client-side success only — see the `TODO` marker in the inline script.

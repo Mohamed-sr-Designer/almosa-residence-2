@@ -356,13 +356,12 @@ header.scrolled .nav-logo img{height:36px}
 .war-note{position:relative;z-index:2;padding:1rem 1.4rem;text-align:center;font-size:.88rem;color:var(--cream-dim);
   background:rgba(8,30,55,.6);border-top:1px solid rgba(255,255,255,.14)}
 
-/* ============ UNIT SCHEDULE (cards, grouped by floor) ============ */
-.floor-group{margin-top:clamp(1.6rem,3vw,2.3rem)}
-.floor-head{display:flex;align-items:center;gap:1rem;margin-bottom:1rem}
-.floor-head h3{font-size:1.12rem;white-space:nowrap}
-.floor-head .fh-count{font-size:.85rem;color:var(--steel);white-space:nowrap}
-.floor-head .fh-rule{flex:1;height:1px;background:var(--hair)}
-.unit-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:.9rem}
+/* ============ UNIT SCHEDULE (one floor at a time) ============
+   All 14 units stacked made this the tallest block on the page, so the floors
+   became a segmented control and only the selected one is rendered. */
+.floor-sum{margin-top:1.2rem;text-align:center;font-size:.95rem;color:var(--steel-2)}
+.floor-sum b{color:var(--cream);font-family:var(--font-display);font-weight:600}
+.unit-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:.9rem;margin-top:1.2rem}
 .unit{background:var(--cell-bg);border:1px solid var(--hair);border-radius:18px;
   padding:1.25rem 1.3rem;transition:.4s var(--ease)}
 .unit:hover{background:var(--cell-bg-h);border-color:var(--glass-brd-2);transform:translateY(-3px)}
@@ -773,9 +772,11 @@ footer{border-top:1px solid var(--hair);padding-block:clamp(3rem,6vw,5rem) 2rem;
     <div class="sec-head reveal">
       <span class="eyebrow" data-ar="جدول الشقق" data-en="Unit Schedule">جدول الشقق</span>
       <h2 class="h2" data-ar="بيانات الشقق الأربع عشرة." data-en="The fourteen apartments, in full.">بيانات الشقق الأربع عشرة.</h2>
-      <p class="feat2-sub" data-ar="كل شقة برقمها وواجهتها ومساحتها ومساحة المشاع الخاص — كما وردت في بيانات المشروع، مرتّبةً حسب الدور." data-en="Every apartment with its number, aspect, area and private shared area — exactly as recorded in the project data, ordered by floor.">كل شقة برقمها وواجهتها ومساحتها ومساحة المشاع الخاص — كما وردت في بيانات المشروع، مرتّبةً حسب الدور.</p>
+      <p class="feat2-sub" data-ar="اختر الدور لعرض شققه — كل شقة برقمها وواجهتها ومساحتها ومساحة المشاع الخاص، كما وردت في بيانات المشروع." data-en="Pick a floor to see its apartments — each with its number, aspect, area and private shared area, exactly as recorded in the project data.">اختر الدور لعرض شققه — كل شقة برقمها وواجهتها ومساحتها ومساحة المشاع الخاص، كما وردت في بيانات المشروع.</p>
     </div>
-    <div id="unitsGroups"></div>
+    <div class="plan-tabs reveal" id="floorTabs"></div>
+    <p class="floor-sum reveal" id="floorSum"></p>
+    <div class="unit-grid reveal" id="unitsGrid"></div>
   </div>
 </section>
 
@@ -1357,6 +1358,8 @@ footer{border-top:1px solid var(--hair);padding-block:clamp(3rem,6vw,5rem) 2rem;
     ['2/ج','2/C','ne','r',161.910,94.48,3,true]
   ];
   var FLOOR_ORDER=['g','f1','f2','r'];
+  var FLOOR_TAB={g:{ar:'الأرضي',en:'Ground'},f1:{ar:'الأول',en:'First'},f2:{ar:'الثاني',en:'Second'},r:{ar:'السطح',en:'Roof'}};
+  var activeFloor='g';
   function countLabel(n){
     if(LANG!=='ar') return n+' apartment'+(n>1?'s':'');
     return n===1?'شقة واحدة':n===2?'شقتان':n+' شقق';
@@ -1385,20 +1388,35 @@ footer{border-top:1px solid var(--hair);padding-block:clamp(3rem,6vw,5rem) 2rem;
       +'</article>';
   }
   function buildUnits(){
-    var host=document.getElementById('unitsGroups');
-    if(!host) return;
-    host.innerHTML=FLOOR_ORDER.map(function(fk){
-      var rows=UNITS.filter(function(u){return u[3]===fk;});
-      if(!rows.length) return '';
-      return '<div class="floor-group">'
-        +'<div class="floor-head">'
-          +'<h3>'+FLOOR[fk][LANG]+'</h3>'
-          +'<span class="fh-count">'+countLabel(rows.length)+'</span>'
-          +'<span class="fh-rule"></span>'
-        +'</div>'
-        +'<div class="unit-grid">'+rows.map(unitCard).join('')+'</div>'
-      +'</div>';
+    var tabs=document.getElementById('floorTabs'),
+        grid=document.getElementById('unitsGrid'),
+        sum=document.getElementById('floorSum');
+    if(!tabs||!grid) return;
+
+    tabs.innerHTML=FLOOR_ORDER.map(function(fk){
+      return '<button type="button" class="plan-tab'+(fk===activeFloor?' active':'')+'" data-floor="'+fk+'">'
+        +FLOOR_TAB[fk][LANG]+'</button>';
     }).join('');
+
+    var rows=UNITS.filter(function(u){return u[3]===activeFloor;});
+    grid.innerHTML=rows.map(unitCard).join('');
+
+    if(sum){
+      var areas=rows.map(function(u){return u[4];});
+      var lo=Math.min.apply(null,areas).toFixed(2), hi=Math.max.apply(null,areas).toFixed(2);
+      var span=(lo===hi)?lo:'<bdi dir=ltr>'+lo+' – '+hi+'</bdi>';
+      sum.innerHTML=(LANG==='ar')
+        ? '<b>'+FLOOR[activeFloor].ar+'</b> · '+countLabel(rows.length)+' · '+span+' م²'
+        : '<b>'+FLOOR[activeFloor].en+'</b> · '+countLabel(rows.length)+' · '+span+' m²';
+    }
+  }
+  var fTabs=document.getElementById('floorTabs');
+  if(fTabs){
+    fTabs.addEventListener('click',function(e){
+      var btn=e.target.closest('.plan-tab'); if(!btn) return;
+      activeFloor=btn.getAttribute('data-floor');
+      buildUnits();
+    });
   }
   buildUnits();
 

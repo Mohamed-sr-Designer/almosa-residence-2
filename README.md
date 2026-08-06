@@ -7,6 +7,8 @@ reskinned to the project's own navy / steel-blue / silver identity.
 Owner: **مجموعة موسى بن عبدالعزيز الموسى وأولاده العقارية القابضة**
 Exclusive marketer: **نفوذ للاستثمار العقاري** · Contractor: **تلاد للإنشاءات**
 
+**Live:** <https://mohamed-sr-designer.github.io/almosa-residence-2/>
+
 ## Run it
 
 ```bash
@@ -37,27 +39,33 @@ Taken from the supplied logo sheet (`RE LOGO 1.pdf`):
 
 ## Sections
 
-hero → المشروع → الشقق → تكوين المشروع → استعرض المخططات (A/B/C + الموقع) →
-جدول الشقق → المواصفات والمزايا → الضمانات → لماذا الموسى ريزيدنس 2 → المعالم القريبة →
+hero → المشروع → الشقق → استعرض المخططات (A/B/C + الموقع) → جدول الشقق →
+المواصفات والمزايا → الضمانات → لماذا الموسى ريزيدنس 2 → المعالم القريبة →
 المعرض → تواصل + modal + footer.
 
 The **unit schedule** is rendered from a `UNITS` data array in the inline script rather than
-static markup, so the language toggle only has to re-run one function. All 14 rows come straight
-from the profile's apartment data sheet — areas 126.870 – 167.610 m², private shared areas
-41.69 / 93.20 / 94.48 m².
+static markup, so the language toggle only has to re-run one function. All 14 apartments come
+straight from the profile's apartment data sheet — areas 126.87 – 167.61 m², private shared areas
+41.69 / 93.20 / 94.48 m². It is laid out as **cards grouped by floor** rather than a wide table,
+which needed ~800 px of horizontal scroll on a phone.
+
+The **gallery** is the client's own site photography of the finished building (10 shots), not the
+brochure renders. The slides are landscape to match the 3:2 source frames.
 
 ## Assets
 
-Everything is extracted from the two supplied PDFs by
-`portfolio/scripts/_almosa2-assets.mjs` (pdf-to-img + sharp — the system `pdftoppm` is still
-unavailable on this machine):
+`photo-1..10.jpg` are the client's site photographs. Everything else is extracted from the two
+supplied PDFs by `portfolio/scripts/_almosa2-assets.mjs` (pdf-to-img + sharp — the system
+`pdftoppm` is still unavailable on this machine):
 
 - The **logo** is keyed off its white artboard by distance-from-white plus an un-mix, so the edges
   keep their true ink instead of going milky. `logo-light.png` re-inks it the way the official
   reversed lockup does: neutral greys → silver, blue ink → white.
-- The **frieze pattern** (`pattern.png`) comes from page 4 of the logo sheet and is used as a
-  hairline section divider.
 - Renders, interiors, floor plans and the location map are cropped from the profile spreads.
+
+Some extracted crops are no longer referenced by the page (the brochure interiors the gallery used
+before the site photography arrived). They are left in `assets/` as a ready set if a section needs
+imagery later; re-running the script regenerates them all.
 
 ## Known gotchas
 
